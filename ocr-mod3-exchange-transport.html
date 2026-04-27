@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>OCR Module 3 — Exchange &amp; Transport</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── Word blue: #2B579A ── */
+[data-theme="dark"]{
+  --bg:#090e18;--bg2:#0e1624;--bg3:#152030;--border:#1c2e48;--border2:#284870;
+  --text:#d8e8f8;--muted:#4d7ab0;--muted2:#2e4e70;
+  --accent:#4a90d9;--accent-bg:rgba(74,144,217,.10);
+  --amber:#f0b429;--amber-bg:rgba(240,180,41,.10);
+  --red:#f06060;
+  --conf-none:#f06060;--conf-mid:#f0b429;--conf-good:#4a90d9;
+  --card-q:linear-gradient(150deg,#0d1828 0%,#091020 100%);
+  --card-a:linear-gradient(150deg,#0a1828 0%,#071020 100%);
+  --shadow:0 4px 28px rgba(0,0,0,.6);
+  --shadow-card:0 2px 12px rgba(0,0,0,.4);
+}
+[data-theme="light"]{
+  --bg:#f0f4fa;--bg2:#ffffff;--bg3:#e2eaf5;--border:#b8ccde;--border2:#7aa0c8;
+  --text:#0a1428;--muted:#2b579a;--muted2:#7a9abf;
+  --accent:#2b579a;--accent-bg:rgba(43,87,154,.08);
+  --amber:#b07a00;--amber-bg:rgba(176,122,0,.08);
+  --red:#c44040;
+  --conf-none:#c44040;--conf-mid:#b07a00;--conf-good:#2b579a;
+  --card-q:linear-gradient(150deg,#edf2fa 0%,#e4edf7 100%);
+  --card-a:linear-gradient(150deg,#e8f0fa 0%,#dde8f5 100%);
+  --shadow:0 2px 14px rgba(0,0,0,.10);
+  --shadow-card:0 1px 6px rgba(0,0,0,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;min-height:-webkit-fill-available;
+  transition:background .25s,color .25s;
+  overflow-x:hidden;-webkit-overflow-scrolling:touch;
+}
+/* ── HEADER ── */
+header{
+  position:-webkit-sticky;position:sticky;top:0;z-index:200;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
+  display:flex;align-items:center;gap:10px;height:56px;
+}
+.logo{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--text);white-space:nowrap;flex-shrink:0;letter-spacing:-.01em}
+.logo em{color:var(--accent);font-style:italic}
+.header-sep{width:1px;height:22px;background:var(--border);flex-shrink:0}
+#gp-wrap{flex:1;min-width:0;max-width:180px;display:flex;flex-direction:column;gap:3px}
+#gp-bg{height:5px;border-radius:3px;background:var(--bg3);overflow:hidden}
+#gp-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,#2b579a,#4a90d9);transition:width .5s ease;width:0%}
+#gp-text{font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--muted);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#theme-btn{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;-webkit-appearance:none;appearance:none;touch-action:manipulation;background:var(--bg3);border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--muted)}
+/* ── SELECTION PANEL ── */
+#sel-panel{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.sel-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+.sel-label{font-size:.62rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;margin-right:2px;font-family:'JetBrains Mono',monospace}
+.sel-btn{
+  background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;
+  border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:500;
+  padding:9px 12px;min-height:38px;transition:background .15s,border-color .15s,color .15s;
+  white-space:nowrap;-webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.sel-btn:active{opacity:.75}
+.sel-btn.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+#filter-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+.filter-btn{
+  background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;
+  border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:500;
+  padding:9px 12px;min-height:38px;transition:all .15s;display:flex;align-items:center;gap:5px;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.filter-btn:active{opacity:.75}
+.filter-btn.active-none{background:rgba(240,96,96,.12);border-color:var(--conf-none);color:var(--conf-none)}
+.filter-btn.active-mid{background:rgba(240,180,41,.12);border-color:var(--conf-mid);color:var(--conf-mid)}
+.filter-btn.active-good{background:rgba(74,144,217,.12);border-color:var(--conf-good);color:var(--conf-good)}
+#shuffle-btn{
+  background:var(--accent-bg);border:1px solid var(--accent);color:var(--accent);cursor:pointer;
+  border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;
+  padding:9px 16px;min-height:38px;transition:all .15s;display:flex;align-items:center;gap:6px;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+#shuffle-btn:active{background:var(--accent);color:#fff}
+/* ── SUMMARY PANEL ── */
+#summary-panel{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:10px max(16px,env(safe-area-inset-right));
+  display:none;flex-wrap:wrap;gap:8px;
+}
+.mod-summary-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:10px 14px;flex:1;min-width:140px;
+}
+.mod-summary-title{font-family:'DM Serif Display',serif;font-size:.85rem;color:var(--text);margin-bottom:8px}
+.mod-conf-bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;display:flex;gap:1px;margin-bottom:4px}
+.conf-seg{height:100%;transition:width .4s}
+.conf-seg.none{background:var(--conf-none)}.conf-seg.mid{background:var(--conf-mid)}.conf-seg.good{background:var(--conf-good)}
+.mod-conf-text{font-family:'JetBrains Mono',monospace;font-size:.56rem;color:var(--muted);letter-spacing:.04em}
+/* ── CARDS AREA ── */
+#cards-area{
+  flex:1;padding:18px max(16px,env(safe-area-inset-right)) 100px max(16px,env(safe-area-inset-left));
+  max-width:1200px;width:100%;margin:0 auto;
+}
+.ch-section{margin-bottom:36px}
+.ch-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.ch-mod-tag{font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:500;color:var(--accent);background:var(--accent-bg);border:1px solid rgba(74,144,217,.25);padding:3px 8px;border-radius:5px;letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
+.ch-title{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--text);letter-spacing:-.01em;flex:1;min-width:0}
+.ch-stats{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);text-align:right;white-space:nowrap;flex-shrink:0}
+.ch-mini-bars{display:flex;gap:2px;margin-top:4px;height:4px}
+.ch-mini-bar{height:4px;border-radius:2px;transition:width .4s}
+.ch-mini-bar.none{background:var(--conf-none)}.ch-mini-bar.mid{background:var(--conf-mid)}.ch-mini-bar.good{background:var(--conf-good)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+/* ── CARD ── */
+.card-wrap{
+  perspective:1000px;-webkit-perspective:1000px;
+  height:200px;cursor:pointer;
+  touch-action:manipulation;-webkit-transform:translateZ(0);transform:translateZ(0);
+}
+.card-wrap.tall{height:250px}
+.card-inner{
+  width:100%;height:100%;position:relative;
+  -webkit-transform-style:preserve-3d;transform-style:preserve-3d;
+  transition:-webkit-transform .45s cubic-bezier(.4,0,.2,1);transition:transform .45s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
+}
+@media(hover:hover){.card-wrap:hover .card-inner:not(.flipped){-webkit-transform:translateY(-3px);transform:translateY(-3px)}}
+.card-inner.flipped{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+.card-face{
+  position:absolute;inset:0;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;
+  border:1px solid var(--border);box-shadow:var(--shadow-card);
+  -webkit-transform:translateZ(0);transform:translateZ(0);
+}
+.cf-front{background:var(--card-q)}
+.cf-back{background:var(--card-a);-webkit-transform:rotateY(180deg) translateZ(0);transform:rotateY(180deg) translateZ(0)}
+.card-wrap[data-conf="1"] .cf-front{border-color:rgba(240,96,96,.4)}
+.card-wrap[data-conf="2"] .cf-front{border-color:rgba(240,180,41,.4)}
+.card-wrap[data-conf="3"] .cf-front{border-color:rgba(74,144,217,.4)}
+.card-topic-tag{font-family:'JetBrains Mono',monospace;font-size:.54rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px;flex-shrink:0}
+.card-q-text{font-family:'DM Serif Display',serif;font-size:1.05rem;line-height:1.45;color:var(--text);flex:1;overflow:hidden}
+.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;flex-shrink:0;gap:6px}
+.card-hint{font-size:.54rem;color:var(--muted2);font-family:'JetBrains Mono',monospace;letter-spacing:.04em;flex-shrink:0}
+.conf-btns{display:flex;gap:4px;flex-shrink:0}
+.conf-btn{
+  width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border2);
+  background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;transition:all .15s;-webkit-appearance:none;appearance:none;touch-action:manipulation;flex-shrink:0;
+}
+.conf-btn:active{opacity:.7;transform:scale(.9)}
+.conf-btn[data-c="1"]{color:var(--conf-none)}
+.conf-btn[data-c="2"]{color:var(--conf-mid)}
+.conf-btn[data-c="3"]{color:var(--conf-good)}
+.conf-btn.selected[data-c="1"]{background:var(--conf-none);border-color:var(--conf-none);color:#fff}
+.conf-btn.selected[data-c="2"]{background:var(--conf-mid);border-color:var(--conf-mid);color:#fff}
+.conf-btn.selected[data-c="3"]{background:var(--conf-good);border-color:var(--conf-good);color:#fff}
+.card-back-label{font-family:'JetBrains Mono',monospace;font-size:.54rem;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;opacity:.7;flex-shrink:0}
+.card-a-text{font-family:'DM Sans',sans-serif;font-size:1rem;line-height:1.45;color:#90c4f0;flex:1;overflow:hidden;display:flex;align-items:center}
+[data-theme="light"] .card-a-text{color:#1a3d7a}
+/* ── EMPTY MSG ── */
+#empty-msg{display:none;text-align:center;padding:60px 20px}
+#empty-msg h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--muted);margin-bottom:8px}
+#empty-msg p{font-size:.85rem;color:var(--muted2)}
+/* ── BOTTOM BAR ── */
+#sum-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:150;
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:8px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.sum-item{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.04em;display:flex;align-items:center;gap:5px}
+.sum-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sum-dot.none{background:var(--conf-none)}.sum-dot.mid{background:var(--conf-mid)}.sum-dot.good{background:var(--conf-good)}
+#reset-btn{
+  margin-left:auto;background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;
+  border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:500;
+  padding:7px 12px;min-height:34px;transition:all .15s;-webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+#reset-btn:active{border-color:var(--red);color:var(--red)}
+#summary-toggle{
+  background:var(--accent-bg);border:1px solid var(--accent);color:var(--accent);cursor:pointer;
+  border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:600;
+  padding:7px 12px;min-height:34px;transition:all .15s;-webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+#summary-toggle:active{background:var(--accent);color:#fff}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+/* ── RESPONSIVE ── */
+@media(max-width:400px){
+  .logo{font-size:.82rem}#gp-wrap{max-width:90px}#gp-text{font-size:.5rem}
+  .card-q-text{font-size:.97rem}.card-a-text{font-size:.92rem}
+}
+@media(max-width:600px){
+  .cards-grid{grid-template-columns:1fr}.sel-row{width:100%}
+  .ch-header{flex-wrap:wrap}.ch-stats{width:100%;text-align:left;display:flex;align-items:center;gap:8px}
+  .ch-mini-bars{width:80px;margin-top:0}.card-wrap{height:215px}.card-wrap.tall{height:268px}
+  #shuffle-btn{width:100%;justify-content:center}
+}
+@media(min-width:601px) and (max-width:900px){.cards-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-height:500px) and (max-width:900px){
+  .card-wrap{height:175px}.card-wrap.tall{height:210px}header{height:46px}#cards-area{padding-top:10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">OCR <em>Module 3 — Exchange &amp; Transport</em></div>
+  <div class="header-sep"></div>
+  <div id="gp-wrap"><div id="gp-bg"><div id="gp-bar"></div></div><div id="gp-text">0 of 0 confident</div></div>
+  <button id="theme-btn" title="Toggle theme">🌙</button>
+</header>
+
+<div id="sel-panel">
+  <div class="sel-row">
+    <span class="sel-label">Chapter</span>
+    <button class="sel-btn" data-action="all">All</button>
+    <button class="sel-btn" data-chid="m7">B7</button>
+    <button class="sel-btn" data-chid="m8">B8</button>
+    <button class="sel-btn" data-chid="m9">B9</button>
+    <button class="sel-btn" data-chid="m10">B10</button>
+    <button class="sel-btn" data-chid="m11">B11</button>
+    <button class="sel-btn" data-chid="m12">B12</button>
+  </div>
+  <div id="filter-row" class="sel-row">
+    <span class="sel-label">Filter</span>
+    <button class="filter-btn" id="filter-none">🔴 Unsure</button>
+    <button class="filter-btn" id="filter-mid">🟡 Getting there</button>
+    <button class="filter-btn" id="filter-good">🟢 Confident</button>
+    <button class="filter-btn" id="filter-clear" style="display:none">✕ Clear filter</button>
+    <button id="shuffle-btn">⇄ Shuffle</button>
+  </div>
+</div>
+
+<div id="summary-panel"></div>
+
+<div id="cards-area">
+  <div id="empty-msg">
+    <h2>Select a chapter above ↑</h2>
+    <p>Choose a chapter or All to begin. Use 🔴🟡🟢 on each card to track your confidence.</p>
+  </div>
+  <div id="ch-container"></div>
+</div>
+
+<div id="sum-bar">
+  <div class="sum-item"><div class="sum-dot none"></div><span id="sum-none">0 unsure</span></div>
+  <div class="sum-item"><div class="sum-dot mid"></div><span id="sum-mid">0 getting there</span></div>
+  <div class="sum-item"><div class="sum-dot good"></div><span id="sum-good">0 confident</span></div>
+  <button id="summary-toggle">📊 Overview</button>
+  <button id="reset-btn">↺ Reset</button>
+</div>
+
+<script>
+const MODULES=[
+
+/* ══ B7 ══ Exchange Surfaces & Breathing ══ */
+{id:"m7",num:"B7",title:"Exchange Surfaces & Breathing",cards:[
+{t:"7.1 Exchange Surfaces",q:"Describe two features of specialised exchange surfaces.",a:"Large surface area and very thin diffusion barrier"},
+{t:"7.1 Exchange Surfaces",q:"What is the formula for the volume of a sphere?",a:"4/3 πr³"},
+{t:"7.1 Exchange Surfaces",q:"What is the formula for the surface area of a sphere?",a:"4πr²"},
+{t:"7.1 Exchange Surfaces",q:"As an organism increases in size, what happens to its surface area to volume ratio?",a:"It decreases"},
+{t:"7.1 Exchange Surfaces",q:"What are four key features of specialised exchange surfaces?",a:"Large surface area, thin diffusion barrier, good blood supply, ventilation"},
+{t:"7.1 Exchange Surfaces",q:"Why do single-celled organisms not need specialised exchange surfaces?",a:"Their high surface area to volume ratio allows sufficient diffusion across the cell surface"},
+{t:"7.1 Exchange Surfaces",q:"Why do humans require a high rate of gaseous exchange?",a:"High metabolic rate and large body size mean diffusion alone is insufficient"},
+{t:"7.2 Lungs",q:"Which membrane surrounds the lungs?",a:"Pleural membrane"},
+{t:"7.2 Lungs",q:"Why is the trachea supported by rings of cartilage?",a:"Prevents collapse during the low pressure created during inspiration"},
+{t:"7.2 Lungs",q:"What is the role of goblet cells in the trachea?",a:"Secrete mucus to trap pathogens and particles"},
+{t:"7.2 Lungs",q:"What substance allows alveoli to recoil?",a:"Elastin fibres in the alveolar walls allow recoil; surfactant reduces surface tension preventing collapse"},
+{t:"7.3 Breathing",q:"During inspiration, which muscles relax?",a:"Internal intercostal muscles (not actively contracted during quiet inspiration)"},
+{t:"7.3 Breathing",q:"During expiration, which muscles relax?",a:"External intercostal muscles and diaphragm"},
+{t:"7.3 Breathing",q:"When is expiration an active process?",a:"During exercise, when internal intercostal muscles contract to force air out"},
+{t:"7.3 Breathing",q:"How do you calculate pulmonary ventilation rate?",a:"Tidal volume × breathing rate"},
+{t:"7.3 Breathing",q:"What happens to thorax volume during expiration?",a:"Decreases"},
+{t:"7.4 Lung Volumes",q:"Which devices measure lung capacity?",a:"Spirometer, vitalograph, peak flow meter"},
+{t:"7.4 Lung Volumes",q:"What term describes air moved in a normal breath?",a:"Tidal volume"},
+{t:"7.4 Lung Volumes",q:"What term describes the maximum volume of air that can be forcibly exhaled after a maximum inhalation?",a:"Vital capacity"},
+{t:"7.4 Lung Volumes",q:"What is residual volume?",a:"The volume of air remaining in the lungs after maximum exhalation"},
+{t:"7.4 Lung Volumes",q:"Why is soda lime used in a spirometer?",a:"Absorbs carbon dioxide so oxygen consumption can be measured accurately"},
+{t:"7.4 Lung Volumes",q:"How is breathing rate calculated from a spirometer trace?",a:"Count the number of peaks per minute"},
+{t:"7.5 Insects & Fish",q:"Why can insects not absorb oxygen through their body surface?",a:"The chitin exoskeleton is impermeable and waterproof, preventing gas exchange across the body surface"},
+{t:"7.5 Insects & Fish",q:"What are the openings for gas exchange in insects called?",a:"Spiracles"},
+{t:"7.5 Insects & Fish",q:"How does oxygen reach insect tissues?",a:"Via a network of tracheoles"},
+{t:"7.5 Insects & Fish",q:"How is air moved through the insect tracheal system?",a:"Abdominal movements create pressure changes to ventilate the tracheae"},
+{t:"7.5 Insects & Fish",q:"What advantage does tracheal fluid provide in insects?",a:"Facilitates gas diffusion into tissues during periods of high activity"},
+{t:"7.5 Insects & Fish",q:"Name the anatomical features of fish gills.",a:"Gill arches, gill filaments, lamellae, operculum"},
+{t:"7.5 Insects & Fish",q:"What increases the surface area of fish gills?",a:"Many filaments, each with numerous lamellae"},
+{t:"7.5 Insects & Fish",q:"How does countercurrent flow improve gas exchange?",a:"Blood and water flow in opposite directions, maintaining a diffusion gradient along the entire gill length"},
+{t:"7.5 Insects & Fish",q:"How does parallel flow reduce gas exchange efficiency?",a:"Blood and water reach equilibrium quickly so diffusion stops before maximum oxygen transfer"},
+{t:"7.5 Insects & Fish",q:"What happens to red blood cells in capillaries that improves gas exchange?",a:"They flatten and deform, shortening the diffusion distance to tissues"},
+{t:"7.5 Insects & Fish",q:"Why are biconcave red blood cells better than spherical ones?",a:"Greater surface area to volume ratio increases the rate of oxygen loading and unloading"},
+]},
+
+/* ══ B8 ══ Transport in Animals ══ */
+{id:"m8",num:"B8",title:"Transport in Animals",cards:[
+{t:"8.1 Haemoglobin",q:"What type of molecule is haemoglobin?",a:"A conjugated globular protein with quaternary structure"},
+{t:"8.1 Haemoglobin",q:"How many polypeptide chains make up haemoglobin?",a:"Four"},
+{t:"8.1 Haemoglobin",q:"What does haemoglobin transport?",a:"Oxygen"},
+{t:"8.1 Haemoglobin",q:"What is the primary structure of haemoglobin?",a:"The amino acid sequence of each of the four polypeptide chains"},
+{t:"8.1 Haemoglobin",q:"What is the secondary structure of haemoglobin?",a:"α-helical coiling of each polypeptide chain"},
+{t:"8.1 Haemoglobin",q:"What is the tertiary structure of haemoglobin?",a:"The folding of each polypeptide chain into a specific three-dimensional shape"},
+{t:"8.1 Haemoglobin",q:"What is the quaternary structure of haemoglobin?",a:"Four polypeptide chains and four haem groups assembled into one functional molecule"},
+{t:"8.1 Haemoglobin",q:"What ion does each haem group contain?",a:"Fe²⁺ (iron II)"},
+{t:"8.1 Haemoglobin",q:"How many oxygen molecules bind to each Fe²⁺ ion?",a:"One"},
+{t:"8.1 Haemoglobin",q:"How many oxygen molecules can one haemoglobin molecule carry?",a:"Four"},
+{t:"8.2 Oxygen Transport",q:"What is it called when haemoglobin binds oxygen?",a:"Association (loading) — forms oxyhaemoglobin"},
+{t:"8.2 Oxygen Transport",q:"What is it called when haemoglobin releases oxygen?",a:"Dissociation (unloading)"},
+{t:"8.2 Oxygen Transport",q:"What does affinity mean in terms of haemoglobin?",a:"The attraction (tendency to bind) between haemoglobin and oxygen"},
+{t:"8.2 Oxygen Transport",q:"What does high affinity for oxygen mean?",a:"Oxygen binds easily and is released less readily"},
+{t:"8.2 Oxygen Transport",q:"What does low affinity for oxygen mean?",a:"Oxygen binds less easily and is released readily"},
+{t:"8.2 Oxygen Transport",q:"What properties must haemoglobin have to transport oxygen effectively?",a:"Load oxygen readily at the lungs; unload oxygen readily at respiring tissues"},
+{t:"8.2 Oxygen Transport",q:"How does haemoglobin change its affinity for oxygen?",a:"Changes shape in response to CO₂ concentration and pH"},
+{t:"8.3 Dissociation Curve",q:"What is partial pressure?",a:"The pressure exerted by one individual gas within a mixture of gases"},
+{t:"8.3 Dissociation Curve",q:"What does an oxygen dissociation curve show?",a:"The relationship between oxygen partial pressure (pO₂) and percentage saturation of haemoglobin"},
+{t:"8.3 Dissociation Curve",q:"What is the shape of the oxygen dissociation curve?",a:"Sigmoid (S-shaped)"},
+{t:"8.3 Dissociation Curve",q:"Why does the curve increase slowly at first?",a:"Haemoglobin is in a low-affinity conformation, making the first oxygen molecule difficult to bind"},
+{t:"8.3 Dissociation Curve",q:"Why does the curve increase steeply in the middle?",a:"Binding of the first oxygen causes a shape change that makes further binding much easier (positive cooperativity)"},
+{t:"8.3 Dissociation Curve",q:"Why does the curve plateau at high pO₂?",a:"Most haem groups are occupied — haemoglobin approaches full saturation"},
+{t:"8.3 Dissociation Curve",q:"What is positive cooperativity?",a:"Each oxygen molecule bound increases haemoglobin's affinity for the next"},
+{t:"8.3 Dissociation Curve",q:"What happens when the dissociation curve shifts left?",a:"Higher affinity for oxygen — haemoglobin loads more readily and releases less easily"},
+{t:"8.3 Dissociation Curve",q:"What happens when the dissociation curve shifts right?",a:"Lower affinity for oxygen — haemoglobin releases oxygen more readily to tissues"},
+{t:"8.4 Bohr Effect",q:"How does increased carbon dioxide affect haemoglobin affinity?",a:"Decreases affinity — oxygen is released more readily to respiring tissues"},
+{t:"8.4 Bohr Effect",q:"What effect does increased carbon dioxide have on the dissociation curve?",a:"Shifts it to the right"},
+{t:"8.4 Bohr Effect",q:"What is the Bohr effect?",a:"The effect of CO₂ concentration (and pH) on haemoglobin's affinity for oxygen"},
+{t:"8.4 Bohr Effect",q:"Why does carbon dioxide reduce haemoglobin's affinity for oxygen?",a:"CO₂ lowers blood pH; the resulting H⁺ ions bind to haemoglobin, changing its shape and reducing affinity"},
+{t:"8.4 Bohr Effect",q:"How would haemoglobin of animals in low-oxygen environments differ?",a:"Dissociation curve shifted left — higher affinity allows loading even at low pO₂"},
+{t:"8.4 Bohr Effect",q:"What happens when carbon dioxide dissolves in blood?",a:"CO₂ + H₂O ⇌ H₂CO₃ ⇌ HCO₃⁻ + H⁺"},
+{t:"8.4 Bohr Effect",q:"What forms when CO₂ binds directly to haemoglobin?",a:"Carbaminohaemoglobin"},
+{t:"8.4 Bohr Effect",q:"What enzyme catalyses CO₂ hydration in red blood cells?",a:"Carbonic anhydrase"},
+{t:"8.4 Bohr Effect",q:"What ion is exchanged with hydrogencarbonate to maintain charge balance in red blood cells?",a:"Chloride ions (Cl⁻) — the chloride shift"},
+{t:"8.5 Circulatory System",q:"Why do large organisms require transport systems?",a:"Diffusion alone is too slow over large distances to meet metabolic demands"},
+{t:"8.5 Circulatory System",q:"What factors determine the need for a transport system?",a:"Size and metabolic activity of the organism"},
+{t:"8.5 Circulatory System",q:"What are key features of transport systems?",a:"Transport medium, mass flow, vessels, pumps, and control mechanisms"},
+{t:"8.5 Circulatory System",q:"Why is the heart described as a double pump?",a:"It pumps blood to the lungs and to the body in two separate circuits simultaneously"},
+{t:"8.5 Circulatory System",q:"What does the left side of the heart do?",a:"Pumps oxygenated blood to the body at high pressure"},
+{t:"8.5 Circulatory System",q:"What does the right side of the heart do?",a:"Pumps deoxygenated blood to the lungs at lower pressure"},
+{t:"8.5 Circulatory System",q:"What chambers does each side of the heart consist of?",a:"One atrium (receives blood) and one ventricle (pumps blood out)"},
+{t:"8.5 Circulatory System",q:"What is the structure and role of the atria?",a:"Thin-walled chambers that receive blood returning to the heart"},
+{t:"8.5 Circulatory System",q:"What is the structure and role of the ventricles?",a:"Thick-walled chambers that pump blood out of the heart at high pressure"},
+{t:"8.5 Circulatory System",q:"Which ventricle has the thickest wall and why?",a:"The left ventricle — it pumps blood around the entire body at high pressure"},
+{t:"8.5 Circulatory System",q:"What are coronary arteries?",a:"Blood vessels that supply the heart muscle itself with oxygenated blood"},
+{t:"8.5 Circulatory System",q:"What happens if coronary arteries become blocked?",a:"Myocardial infarction (heart attack) — heart muscle is deprived of oxygen"},
+{t:"8.6 Cardiac Cycle",q:"What is atrial systole?",a:"Contraction of the atria, pushing blood into the ventricles"},
+{t:"8.6 Cardiac Cycle",q:"What is ventricular systole?",a:"Contraction of the ventricles, pushing blood into the arteries"},
+{t:"8.6 Cardiac Cycle",q:"What is diastole?",a:"Relaxation of the heart muscle, allowing the chambers to refill with blood"},
+{t:"8.6 Cardiac Cycle",q:"What is the function of heart valves?",a:"Prevent backflow of blood, ensuring one-directional flow"},
+{t:"8.6 Cardiac Cycle",q:"How is cardiac output calculated?",a:"Heart rate × stroke volume"},
+{t:"8.7 Blood Vessels",q:"What are the four types of blood vessel?",a:"Arteries, arterioles, capillaries, veins"},
+{t:"8.7 Blood Vessels",q:"What causes tissue fluid to return to capillaries?",a:"At the venous end, hydrostatic pressure falls below the osmotic pressure of plasma proteins, drawing fluid back in"},
+]},
+
+/* ══ B9 ══ Plant Transport ══ */
+{id:"m9",num:"B9",title:"Plant Transport",cards:[
+{t:"9.1 Gaseous Exchange in Leaves",q:"Describe two features of a leaf that increase gaseous exchange.",a:"Large internal air spaces shorten diffusion distance; numerous stomata allow rapid diffusion of gases"},
+{t:"9.1 Gaseous Exchange in Leaves",q:"Where are stomata mainly found, and why?",a:"Mainly on the lower epidermis — reduces water loss by avoiding direct sunlight"},
+{t:"9.1 Gaseous Exchange in Leaves",q:"What cell controls the opening and closing of stomata?",a:"Guard cells"},
+{t:"9.1 Gaseous Exchange in Leaves",q:"What is a disadvantage of having open stomata?",a:"Excessive water loss by transpiration"},
+{t:"9.2 Transpiration",q:"What term describes plants adapted to dry environments?",a:"Xerophytes"},
+{t:"9.2 Transpiration",q:"What is the process known as when a plant loses water?",a:"Transpiration"},
+{t:"9.2 Transpiration",q:"How does a thick cuticle reduce transpiration?",a:"Increases the diffusion distance for water vapour, slowing water loss"},
+{t:"9.2 Transpiration",q:"How is water lost from a leaf?",a:"Water vapour diffuses through stomata down a concentration gradient — the atmosphere has lower humidity than the leaf interior"},
+{t:"9.2 Transpiration",q:"How does water move through the cells of a leaf?",a:"Evaporation from mesophyll cells lowers their water potential, causing osmosis from neighbouring cells"},
+{t:"9.3 Water Movement",q:"How do plants move their transport medium?",a:"By mass flow driven by pressure differences"},
+{t:"9.3 Water Movement",q:"How does water move up the stem?",a:"Via the cohesion–tension mechanism — transpiration creates tension that pulls a continuous column of water up"},
+{t:"9.4 Phloem & Sucrose",q:"Does sucrose affect water potential, and if so how does the plant combat this?",a:"Sucrose lowers water potential in the phloem; water enters from the xylem by osmosis, maintaining flow"},
+{t:"9.4 Phloem & Sucrose",q:"How does sucrose enter the sink from the phloem?",a:"By diffusion from the phloem into sink tissues down a concentration gradient"},
+{t:"9.4 Phloem & Sucrose",q:"How is sucrose moved from the source into the sieve tube elements?",a:"Active loading via H⁺ co-transport into sieve tube elements"},
+{t:"9.4 Phloem & Sucrose",q:"In a woody stem, what lies just under the bark?",a:"The phloem"},
+{t:"9.5 Ringing Experiments",q:"What happens in a ringing experiment?",a:"A ring of bark (including phloem) is removed; this prevents translocation of sugars below the ring"},
+{t:"9.5 Ringing Experiments",q:"What would you observe above the ring after a ringing experiment?",a:"Swelling due to accumulation of sugars that cannot be transported downward"},
+{t:"9.5 Ringing Experiments",q:"What does a ringing experiment demonstrate about phloem?",a:"Sugars accumulate above the ring and tissues below starve, demonstrating that phloem transports sugars from source to sink"},
+]},
+
+/* ══ B10 ══ Classification, Evolution & Variation ══ */
+{id:"m10",num:"B10",title:"Classification, Evolution & Variation",cards:[
+{t:"10.1 Classification",q:"What are the rules of the binomial naming system?",a:"Genus name first and capitalised; species name second and lowercase; written in italics or underlined"},
+{t:"10.1 Classification",q:"Who developed the binomial naming system?",a:"Carl Linnaeus"},
+{t:"10.1 Classification",q:"What are the eight classification groups in order?",a:"Domain, kingdom, phylum, class, order, family, genus, species"},
+{t:"10.1 Classification",q:"What taxonomic level is Chordata?",a:"Phylum"},
+{t:"10.1 Classification",q:"Why do some organisms have sub-groups such as subfamilies?",a:"Improved scientific methods mean organisms can be classified more accurately"},
+{t:"10.1 Classification",q:"Give an example of a binomial name.",a:"Homo sapiens"},
+{t:"10.2 Domains",q:"What are the three domains?",a:"Archaea, Bacteria, Eukarya"},
+{t:"10.2 Domains",q:"What are key features of the Bacteria domain?",a:"No membrane-bound organelles, 70S ribosomes, naked DNA (no histones), peptidoglycan cell wall"},
+{t:"10.2 Domains",q:"What are key features of the Archaea domain?",a:"No peptidoglycan cell wall; genes and protein synthesis machinery more similar to eukaryotes"},
+{t:"10.2 Domains",q:"What are key features of the Eukarya domain?",a:"Membrane-bound organelles, 80S ribosomes, DNA associated with histones"},
+{t:"10.2 Domains",q:"An organism has chloroplasts, a nucleus and is motile. Which kingdom is it likely to be in?",a:"Protoctista"},
+{t:"10.2 Domains",q:"A unicellular organism stores glycogen and has a chitin cell wall. Which kingdom?",a:"Fungi"},
+{t:"10.2 Domains",q:"What size ribosomes are found in Archaea?",a:"70S"},
+{t:"10.2 Domains",q:"Archaean RNA polymerase is most similar to which domain?",a:"Eukarya"},
+{t:"10.3 Phylogeny",q:"What is phylogeny?",a:"The study of evolutionary relationships between organisms"},
+{t:"10.3 Phylogeny",q:"What does a node on a phylogenetic tree represent?",a:"A common ancestor shared by the branches diverging from that point"},
+{t:"10.3 Phylogeny",q:"Give two advantages of phylogeny over traditional classification.",a:"Shows evolutionary relationships; does not imply groups of equal status"},
+{t:"10.3 Phylogeny",q:"Where did early evidence for phylogenies come from?",a:"The fossil record"},
+{t:"10.3 Phylogeny",q:"What modern evidence supports phylogenetic trees?",a:"DNA and protein sequence comparisons between species"},
+{t:"10.3 Phylogeny",q:"What does the distance between nodes represent on a phylogenetic tree?",a:"Time since divergence from a common ancestor"},
+{t:"10.4 Evolution",q:"What are three sources of evidence for evolution?",a:"Fossil record (palaeontology), comparative anatomy, comparative biochemistry"},
+{t:"10.4 Evolution",q:"Why are mammalian forelimbs good examples of homologous structures?",a:"Many mammal species share the same underlying bone arrangement, adapted for different functions — evidence of a common ancestor"},
+{t:"10.4 Evolution",q:"What is divergent evolution?",a:"Different species evolving from a common ancestor into increasingly different forms"},
+{t:"10.4 Evolution",q:"Under what conditions do fossils form?",a:"Low oxygen, low microbial activity, low temperature"},
+{t:"10.4 Evolution",q:"What does it mean if a molecule is highly conserved?",a:"It has changed very little over evolutionary time, suggesting strong selection pressure to maintain its function"},
+{t:"10.4 Evolution",q:"Which three complex molecules are used to compare organisms biochemically?",a:"DNA, RNA, proteins"},
+{t:"10.4 Evolution",q:"What are analogous structures?",a:"Structures with a similar function but different evolutionary origin — evolved independently"},
+{t:"10.4 Evolution",q:"What is convergent evolution?",a:"Unrelated species independently evolving similar traits due to similar selection pressures"},
+{t:"10.4 Evolution",q:"What are selection pressures?",a:"Environmental factors that affect an organism's survival and reproductive success"},
+{t:"10.4 Evolution",q:"Why is high genetic biodiversity beneficial?",a:"Increases the likelihood that some individuals will survive if the environment changes"},
+{t:"10.4 Evolution",q:"Why are aquatic environments often stable?",a:"Water has a high specific heat capacity, so temperature changes little"},
+{t:"10.4 Evolution",q:"Evolution is a change in what over time?",a:"Allele frequency within a population"},
+{t:"10.4 Evolution",q:"Why is antibiotic resistance an example of evolution?",a:"Resistant alleles are selected for over generations — bacteria carrying them survive and reproduce"},
+{t:"10.4 Evolution",q:"What can cause gene mutation?",a:"Ionising radiation and chemical mutagens"},
+{t:"10.5 Variation",q:"What are the two main causes of variation?",a:"Genetic and environmental factors"},
+{t:"10.5 Variation",q:"What are the two types of variation?",a:"Interspecific (between species) and intraspecific (within a species)"},
+{t:"10.5 Variation",q:"Why do blood groups show discrete variation?",a:"Controlled by three alleles of a single gene, giving distinct, non-overlapping categories"},
+{t:"10.5 Variation",q:"What processes during meiosis increase variation?",a:"Independent assortment and crossing over"},
+{t:"10.5 Variation",q:"Why are identical twin studies useful?",a:"Genetic variables are controlled, so differences between twins reflect environmental influences"},
+{t:"10.5 Variation",q:"How can scarring show genetic influence?",a:"Different individuals may heal and scar differently due to genetic variation in wound-healing proteins"},
+{t:"10.5 Variation",q:"Give an example of discontinuous variation.",a:"Blood group — distinct categories with no intermediate forms"},
+{t:"10.5 Variation",q:"What is the genetic basis of discontinuous variation?",a:"Controlled by a single gene with a small number of alleles"},
+{t:"10.5 Variation",q:"What is the genetic basis of continuous variation?",a:"Polygenic inheritance — multiple genes each contributing to the characteristic"},
+{t:"10.6 Statistics",q:"What does standard deviation show?",a:"The spread of data values around the mean"},
+{t:"10.6 Statistics",q:"Why is sample standard deviation usually used in biology?",a:"Entire populations are rarely measured, so a representative sample is taken instead"},
+{t:"10.6 Statistics",q:"What proportion of data lies within one standard deviation of the mean?",a:"Approximately 68%"},
+{t:"10.6 Statistics",q:"What proportion of data lies within two standard deviations of the mean?",a:"Approximately 95%"},
+{t:"10.6 Statistics",q:"What would be an appropriate sample size for standard deviation?",a:"At least 20–30 data points"},
+{t:"10.6 Statistics",q:"What does x̄ represent?",a:"The mean of the sample"},
+{t:"10.6 Statistics",q:"What does Σ represent?",a:"The sum of all values"},
+{t:"10.6 Statistics",q:"What does a Student's t-test compare?",a:"The means of two data sets to assess whether any difference is statistically significant"},
+{t:"10.6 Statistics",q:"What are the two types of t-test?",a:"Paired (same subjects, two conditions) and unpaired (two independent groups)"},
+{t:"10.6 Statistics",q:"What does the null hypothesis state?",a:"That there is no significant difference between the two means being compared"},
+{t:"10.6 Statistics",q:"How are degrees of freedom calculated for a paired t-test?",a:"n − 1"},
+{t:"10.6 Statistics",q:"How are degrees of freedom calculated for an unpaired t-test?",a:"n − 2 (combined sample sizes minus 2)"},
+{t:"10.6 Statistics",q:"What p-value indicates significance in biology?",a:"p ≤ 0.05 (5%) — less than 5% probability the result is due to chance"},
+{t:"10.6 Statistics",q:"What does a Spearman's rank value of 0 show?",a:"No correlation between the two variables"},
+{t:"10.6 Statistics",q:"What does a Spearman's rank value of +1 show?",a:"Perfect positive correlation"},
+{t:"10.6 Statistics",q:"What does a Spearman's rank value of −1 show?",a:"Perfect negative correlation"},
+]},
+
+/* ══ B11 ══ Biodiversity & Conservation ══ */
+{id:"m11",num:"B11",title:"Biodiversity & Conservation",cards:[
+{t:"11.1 Measuring Biodiversity",q:"What is species richness?",a:"The number of different species present in a community"},
+{t:"11.1 Measuring Biodiversity",q:"What is species evenness?",a:"A comparison of the relative abundance of each species in a community"},
+{t:"11.1 Measuring Biodiversity",q:"What is genetic diversity?",a:"The total number of different alleles present in a population"},
+{t:"11.1 Measuring Biodiversity",q:"What are three biomolecules used to measure genetic diversity?",a:"DNA sequences, RNA sequences, and amino acid sequences"},
+{t:"11.1 Measuring Biodiversity",q:"Give an example of a low and a high biodiversity habitat.",a:"Low: desert or Arctic tundra; High: tropical rainforest or coral reef"},
+{t:"11.1 Measuring Biodiversity",q:"What does interspecific genetic biodiversity mean?",a:"Genetic diversity between different species"},
+{t:"11.1 Measuring Biodiversity",q:"What do you need to know to calculate an index of diversity?",a:"Total number of organisms and the number of each individual species"},
+{t:"11.1 Measuring Biodiversity",q:"What does Simpson's Index of Diversity measure?",a:"Species diversity — takes into account both richness and evenness"},
+{t:"11.1 Measuring Biodiversity",q:"Simpson's Index of Diversity results in a value between which two numbers?",a:"0 (no diversity) and 1 (maximum diversity)"},
+{t:"11.2 Sampling",q:"How can sampling bias be prevented?",a:"Use random sampling methods"},
+{t:"11.2 Sampling",q:"How can the effect of chance when sampling be reduced?",a:"Increase the sample size"},
+{t:"11.2 Sampling",q:"What is opportunistic sampling?",a:"Sampling organisms that are easily available at the time — prone to bias"},
+{t:"11.2 Sampling",q:"What is stratified sampling?",a:"Dividing the population into strata and sampling each proportionally"},
+{t:"11.2 Sampling",q:"What is usually needed to carry out systematic sampling?",a:"A line transect"},
+{t:"11.2 Sampling",q:"How does a belt transect work?",a:"Quadrats are placed at regular intervals along a transect line"},
+{t:"11.2 Sampling",q:"Why is sampling never completely accurate?",a:"Sampling bias and chance effects always introduce some error"},
+{t:"11.2 Sampling",q:"What is a pooter used for?",a:"Collecting small invertebrates without harming them"},
+{t:"11.2 Sampling",q:"What could be used to sample organisms in long grass?",a:"A sweep net"},
+{t:"11.2 Sampling",q:"What do pitfall traps catch?",a:"Crawling invertebrates such as beetles and spiders"},
+{t:"11.2 Sampling",q:"Why are pitfall traps usually covered?",a:"To prevent flooding and drowning of captured organisms"},
+{t:"11.2 Sampling",q:"What technique can be used to sample invertebrates living in trees?",a:"Tree beating — branch struck over a sheet to dislodge invertebrates"},
+{t:"11.2 Sampling",q:"Where would kick sampling be used?",a:"In rivers or streams — disturbing the substrate to dislodge invertebrates"},
+{t:"11.2 Sampling",q:"What are the two types of quadrat?",a:"Point quadrat and frame quadrat"},
+{t:"11.2 Sampling",q:"What does density mean when using frame quadrats?",a:"Number of individual plants per square metre"},
+{t:"11.2 Sampling",q:"When might percentage cover be used with frame quadrats?",a:"When species are very abundant or difficult to count individually"},
+{t:"11.2 Sampling",q:"Mark and release is used to estimate what?",a:"Population size (using the Lincoln index)"},
+{t:"11.2 Sampling",q:"What does an anemometer measure?",a:"Wind speed"},
+{t:"11.2 Sampling",q:"Name some abiotic factors useful to measure when sampling.",a:"Light intensity, temperature, pH, humidity, oxygen concentration"},
+{t:"11.2 Sampling",q:"Why are sensors better than human measurement for abiotic factors?",a:"More precise, provide continuous data, and reduce human error"},
+{t:"11.3 Low Biodiversity",q:"In an area of low biodiversity, how many successful species are there?",a:"Few species dominate"},
+{t:"11.3 Low Biodiversity",q:"In an area of low biodiversity, how are organisms generally adapted?",a:"Highly specialised to the specific conditions of that environment"},
+{t:"11.3 Low Biodiversity",q:"In an area of low biodiversity, how much impact does a change to the ecosystem have?",a:"Large impact with slow recovery — less ecological resilience"},
+{t:"11.4 Threats to Biodiversity",q:"What advantage does high genetic biodiversity give a species?",a:"Greater chance that some individuals will survive if environmental conditions change"},
+{t:"11.4 Threats to Biodiversity",q:"How can genetic biodiversity be decreased?",a:"Selective breeding, captive breeding, artificial cloning, genetic bottlenecks, and natural selection"},
+{t:"11.4 Threats to Biodiversity",q:"Why does selective breeding decrease genetic biodiversity?",a:"Only selected individuals contribute alleles to the next generation"},
+{t:"11.4 Threats to Biodiversity",q:"Why does captive breeding decrease genetic biodiversity?",a:"Small breeding population limits the number of alleles maintained"},
+{t:"11.4 Threats to Biodiversity",q:"Why does artificial cloning decrease genetic biodiversity?",a:"All individuals are genetically identical — no allelic variation"},
+{t:"11.4 Threats to Biodiversity",q:"How could natural selection reduce biodiversity?",a:"Selection reduces the frequency of some alleles, potentially removing them from the population"},
+{t:"11.4 Threats to Biodiversity",q:"What causes genetic bottlenecks?",a:"A large reduction in population size, dramatically reducing allelic diversity"},
+{t:"11.4 Threats to Biodiversity",q:"What is a polymorphic gene?",a:"A gene with more than one allele present in the population"},
+{t:"11.4 Threats to Biodiversity",q:"Why are most genes not polymorphic?",a:"Strong selection pressure maintains a single optimal allele for essential biological functions"},
+{t:"11.4 Threats to Biodiversity",q:"What are the main reasons for deforestation?",a:"Logging, agriculture, and urban development"},
+{t:"11.4 Threats to Biodiversity",q:"How does deforestation reduce biodiversity?",a:"Habitat loss and fragmentation isolate populations and remove species"},
+{t:"11.4 Threats to Biodiversity",q:"How does agriculture reduce biodiversity?",a:"Habitat removal, pesticide use, and monoculture all reduce species variety"},
+{t:"11.4 Threats to Biodiversity",q:"What are some possible consequences of climate change?",a:"Rising temperatures, sea level rise, altered rainfall patterns, species range shifts"},
+{t:"11.4 Threats to Biodiversity",q:"What are two examples of habitat damage caused by deforestation?",a:"Soil erosion and desertification"},
+{t:"11.4 Threats to Biodiversity",q:"Why does monoculture result in soil depletion?",a:"Repeated removal of the same crop depletes specific nutrients without replacement"},
+{t:"11.5 Conservation",q:"Give some non-economic reasons for maintaining biodiversity.",a:"Cultural value, recreation, mental health benefits, ethical responsibility"},
+{t:"11.5 Conservation",q:"How do farmers benefit from the existence of wild plant varieties?",a:"Greater resilience to disease and environmental change in crop breeding programmes"},
+{t:"11.5 Conservation",q:"What is a keystone species?",a:"A species with a disproportionately large ecological impact relative to its abundance"},
+{t:"11.5 Conservation",q:"Where does in situ conservation happen?",a:"Within the organism's natural habitat"},
+{t:"11.5 Conservation",q:"What type of conservation is done outside natural habitats?",a:"Ex situ conservation"},
+{t:"11.5 Conservation",q:"What do the IUCN Red List abbreviations EX, EW, EN and VU stand for?",a:"Extinct, Extinct in the Wild, Endangered, Vulnerable"},
+{t:"11.5 Conservation",q:"What methods of conservation are used in wildlife reserves?",a:"Habitat management and species protection"},
+{t:"11.5 Conservation",q:"What is a botanic garden?",a:"A collection preserving plant diversity through cultivation and research"},
+{t:"11.5 Conservation",q:"What is a seed bank?",a:"Long-term storage of seeds at low temperature to preserve genetic diversity"},
+{t:"11.5 Conservation",q:"Why are some captive-bred organisms not suitable for release into the wild?",a:"Loss of survival skills and potential genetic unsuitability for the natural environment"},
+{t:"11.5 Conservation",q:"What does the IUCN stand for?",a:"International Union for the Conservation of Nature"},
+{t:"11.5 Conservation",q:"What is the aim of international conservation conventions?",a:"To establish international agreement on shared conservation goals and responsibilities"},
+]},
+
+/* ══ B12 ══ Immunity & Disease ══ */
+{id:"m12",num:"B12",title:"Immunity & Disease",cards:[
+{t:"12.1 Defence Overview",q:"What is a pathogen?",a:"A microorganism that causes disease"},
+{t:"12.1 Defence Overview",q:"What is immunity?",a:"The body's ability to resist or destroy a pathogen before it causes significant harm"},
+{t:"12.1 Defence Overview",q:"What are the two types of white blood cell?",a:"Lymphocytes and phagocytes"},
+{t:"12.1 Defence Overview",q:"What are the two types of lymphocyte?",a:"T-lymphocytes and B-lymphocytes"},
+{t:"12.1 Defence Overview",q:"Why must white blood cells distinguish between self and non-self?",a:"So the immune system destroys pathogens without attacking the body's own tissues"},
+{t:"12.1 Defence Overview",q:"What is used to identify cells as self or non-self?",a:"Glycoproteins on the cell-surface membrane"},
+{t:"12.1 Defence Overview",q:"Why are proteins used to identify whether cells are self or non-self?",a:"They have huge variability and their specific three-dimensional structure makes them highly distinctive"},
+{t:"12.1 Defence Overview",q:"What can the immune system identify?",a:"Pathogens, non-self material, toxins, and abnormal body cells such as cancer cells"},
+{t:"12.1 Defence Overview",q:"What is the name given to the molecule that triggers an immune response?",a:"An antigen"},
+{t:"12.1 Defence Overview",q:"What issue may arise with the immune system following a transplant?",a:"The immune system may recognise transplanted tissue as non-self and attack it (rejection)"},
+{t:"12.1 Defence Overview",q:"What are the two types of defence?",a:"Specific and non-specific"},
+{t:"12.1 Defence Overview",q:"What are the two types of non-specific defence?",a:"Physical barriers (e.g. skin, mucus) and phagocytosis"},
+{t:"12.1 Defence Overview",q:"What are the two types of specific defence?",a:"Cell-mediated response (T-lymphocytes) and humoral response (B-lymphocytes)"},
+{t:"12.2 Phagocytosis",q:"What is the role of a phagocyte?",a:"To ingest and destroy pathogens by phagocytosis"},
+{t:"12.2 Phagocytosis",q:"What is phagocytosis?",a:"The engulfing of large particles into vesicles by the cell-surface membrane"},
+{t:"12.2 Phagocytosis",q:"Describe the process of phagocytosis.",a:"Pathogen releases chemicals → phagocyte attracted and binds → engulfed into phagosome → lysosomes fuse, releasing lysozymes → pathogen hydrolysed → antigens presented on phagocyte surface"},
+{t:"12.2 Phagocytosis",q:"What attracts phagocytes to a site of infection?",a:"Chemical products released by pathogens, and signals from dead, damaged or abnormal cells"},
+{t:"12.2 Phagocytosis",q:"What allows phagocytes to recognise and attach to pathogens?",a:"Receptors on the phagocyte's cell-surface membrane that bind to chemicals on the pathogen surface"},
+{t:"12.2 Phagocytosis",q:"When the pathogen is engulfed, what is the vesicle called?",a:"A phagosome"},
+{t:"12.2 Phagocytosis",q:"What fuses with the phagosome?",a:"Lysosomes"},
+{t:"12.2 Phagocytosis",q:"What do lysosomes contain, and what do they do to the pathogen?",a:"Hydrolytic enzymes (lysozymes) that break down the pathogen by hydrolysis"},
+{t:"12.2 Phagocytosis",q:"What happens after the pathogen has been digested in the phagosome?",a:"Soluble products are absorbed into the phagocyte cytoplasm; antigens are presented on the cell surface"},
+{t:"12.3 T-Lymphocytes",q:"What is cell-mediated immunity?",a:"The immune response of T-lymphocytes to foreign antigens presented on the surface of body cells"},
+{t:"12.3 T-Lymphocytes",q:"What is an antigen?",a:"A molecule (usually a protein) recognised as non-self that stimulates an immune response"},
+{t:"12.3 T-Lymphocytes",q:"What form do most antigens take?",a:"Proteins on the cell-surface membrane"},
+{t:"12.3 T-Lymphocytes",q:"Where are the two types of lymphocyte made and matured?",a:"T-lymphocytes: made in bone marrow, matured in the thymus; B-lymphocytes: made and matured in bone marrow"},
+{t:"12.3 T-Lymphocytes",q:"What is an antigen-presenting cell?",a:"A cell (e.g. phagocyte) that displays foreign antigens on its surface membrane to activate lymphocytes"},
+{t:"12.3 T-Lymphocytes",q:"Why are there a vast number of different T-cells?",a:"Each T-cell receptor is specific to one antigen; the diversity of antigens requires a matching diversity of T-cells"},
+{t:"12.3 T-Lymphocytes",q:"What are the stages of T-helper cell response to infection?",a:"Phagocyte ingests pathogen → presents antigens (APC) → specific Th cell binds → Th cell activated → clonal expansion → clones differentiate"},
+{t:"12.3 T-Lymphocytes",q:"In what ways might cloned Th cells differentiate?",a:"Into memory cells, cells that stimulate phagocytes, cells that stimulate B-cells, or cells that activate cytotoxic T-cells"},
+{t:"12.3 T-Lymphocytes",q:"What chemical do cytotoxic T-cells (Tc) produce?",a:"Perforin"},
+{t:"12.3 T-Lymphocytes",q:"How does perforin kill infected cells?",a:"It creates pores in the cell membrane, making it freely permeable so the cell dies"},
+{t:"12.3 T-Lymphocytes",q:"What pathogens do cytotoxic T-cells work best against, and why?",a:"Viruses — viruses replicate inside host cells, so killing the host cell prevents further replication"},
+{t:"12.4 B-Lymphocytes",q:"What is humoral immunity?",a:"The immune response involving B-lymphocytes producing antibodies that circulate in blood and tissue fluid"},
+{t:"12.4 B-Lymphocytes",q:"Why are there millions of different types of B-cell?",a:"Each B-cell produces an antibody specific to one antigen; the diversity of antigens requires matching B-cell diversity"},
+{t:"12.4 B-Lymphocytes",q:"What does a B-cell have on its surface to bind to a specific antigen?",a:"Specific antibody receptors complementary to one particular antigen"},
+{t:"12.4 B-Lymphocytes",q:"How is a B-cell stimulated to divide by mitosis?",a:"An activated Th cell binds to antigens presented on the B-cell surface, stimulating clonal expansion — clonal selection"},
+{t:"12.4 B-Lymphocytes",q:"Why is more than one type of B-cell activated per pathogen?",a:"Each pathogen typically has multiple proteins acting as antigens, each stimulating different B-cells"},
+{t:"12.4 B-Lymphocytes",q:"What can B-cell clones differentiate into?",a:"Plasma cells (antibody secretion) and memory cells (long-term immunity)"},
+{t:"12.4 B-Lymphocytes",q:"What do plasma cells do?",a:"Secrete large quantities of specific antibodies into the blood — primary immune response"},
+{t:"12.4 B-Lymphocytes",q:"What do memory cells do?",a:"Persist long-term; when re-exposed to the same antigen they divide rapidly — secondary immune response"},
+{t:"12.4 B-Lymphocytes",q:"Why is the secondary immune response faster and of greater magnitude than the primary?",a:"Memory cells are already present in large numbers and need only one activation signal, producing antibodies before symptoms develop"},
+{t:"12.5 Antibodies",q:"What is an antibody?",a:"A protein produced by plasma cells, with two identical antigen-binding sites specific to one antigen"},
+{t:"12.5 Antibodies",q:"What do antibodies do?",a:"Bind to specific antigens (complementary to their binding site), aiding destruction of the pathogen"},
+{t:"12.5 Antibodies",q:"What is the basic structure of an antibody?",a:"Four polypeptide chains: two long heavy chains and two short light chains, held together by disulfide bonds"},
+{t:"12.5 Antibodies",q:"Draw and label an antibody diagram — what key features should be included?",a:"Variable region, antigen-binding site, light chain, hinge region, heavy chain, constant region, receptor-binding site"},
+{t:"12.5 Antibodies",q:"What is the variable region of an antibody?",a:"The antigen-binding site — its unique amino acid sequence creates a specific shape complementary to one antigen"},
+{t:"12.5 Antibodies",q:"What is the constant region of an antibody?",a:"The part of the antibody that is the same in all antibodies of that class; allows binding to receptors on immune cells"},
+{t:"12.5 Antibodies",q:"Do antibodies destroy pathogens directly?",a:"Not directly — they aid destruction by causing agglutination and acting as markers to stimulate phagocytosis"},
+{t:"12.6 Monoclonal Antibodies",q:"What are monoclonal antibodies?",a:"Identical antibodies produced by clones of a single B-cell, all specific to the same antigen"},
+{t:"12.6 Monoclonal Antibodies",q:"How does direct monoclonal antibody therapy work against cancer?",a:"Monoclonal antibodies bind to specific receptors on cancer cells, blocking signals that stimulate uncontrolled mitosis"},
+{t:"12.6 Monoclonal Antibodies",q:"How does indirect monoclonal antibody therapy work against cancer?",a:"A cytotoxic drug or radioactive substance is attached to monoclonal antibodies that deliver it specifically to cancer cells"},
+{t:"12.6 Monoclonal Antibodies",q:"What are the benefits of using monoclonal antibodies in medical diagnosis?",a:"Highly specific and produce results very quickly"},
+{t:"12.6 Monoclonal Antibodies",q:"How are monoclonal antibodies used in pregnancy testing?",a:"Antibodies complementary to hCG in urine bind and form a complex; a second antibody produces a visible colour change (positive result)"},
+{t:"12.6 Monoclonal Antibodies",q:"Why are there ethical issues with creating monoclonal antibodies?",a:"Mice are used in their production — they are given cancer to generate the antibody-producing cells"},
+{t:"12.7 Active & Passive Immunity",q:"What are the two main types of immunity?",a:"Active and passive"},
+{t:"12.7 Active & Passive Immunity",q:"What are the two types of active immunity?",a:"Natural (infection) and artificial (vaccination)"},
+{t:"12.7 Active & Passive Immunity",q:"What is passive immunity?",a:"Antibodies are transferred to an individual from an external source — the body does not produce them itself"},
+{t:"12.7 Active & Passive Immunity",q:"Give examples of passive immunity.",a:"Anti-tetanus injection (ready-made antibodies); antibodies passed to a baby via breast milk"},
+{t:"12.7 Active & Passive Immunity",q:"What is active immunity?",a:"The body produces its own antibodies in response to antigens, creating immunological memory"},
+{t:"12.7 Active & Passive Immunity",q:"What is natural active immunity?",a:"Immunity acquired by being infected with a disease — the immune system responds and develops memory"},
+{t:"12.7 Active & Passive Immunity",q:"What is artificial active immunity?",a:"Immunity acquired through vaccination — an immune response is triggered without the person suffering the disease"},
+{t:"12.7 Active & Passive Immunity",q:"What are the advantages of artificial active immunity over natural infection?",a:"The person develops immunity without suffering disease symptoms; avoids risk if disease progresses faster than the immune response"},
+{t:"12.8 Vaccines",q:"What does a vaccine contain?",a:"One or more antigens derived from the disease-causing pathogen (may be attenuated, killed, or fragments)"},
+{t:"12.8 Vaccines",q:"What is the most important result of a vaccination?",a:"The creation of memory cells providing long-term immunity"},
+{t:"12.8 Vaccines",q:"What makes a vaccination programme successful?",a:"Cost-effective production, limited side-effects, stable storage and transport, trained staff, and high vaccination coverage"},
+{t:"12.8 Vaccines",q:"What is herd immunity?",a:"When enough of a population is immune that the pathogen cannot spread easily, protecting unvaccinated individuals"},
+{t:"12.8 Vaccines",q:"Why is herd immunity important?",a:"Some people (e.g. newborns, immunocompromised) cannot be vaccinated and rely on others being immune"},
+{t:"12.8 Vaccines",q:"Why might vaccination not eradicate a disease?",a:"Rapid mutation of pathogen; incomplete immunity in some; multiple variants; pathogen hidden in cells; not all people vaccinated"},
+{t:"12.8 Vaccines",q:"What are the ethical concerns around vaccinations?",a:"Use of animals in production, side effects, risks of testing, debate over mandatory vaccination"},
+{t:"12.9 HIV",q:"What is the full name of HIV?",a:"Human Immunodeficiency Virus"},
+{t:"12.9 HIV",q:"What disease can having HIV lead to?",a:"Acquired Immune Deficiency Syndrome (AIDS)"},
+{t:"12.9 HIV",q:"What are the component parts of HIV?",a:"Lipid envelope, attachment proteins, protein capsid, RNA genome, reverse transcriptase enzyme"},
+{t:"12.9 HIV",q:"What group of viruses does HIV belong to?",a:"Retroviruses — they use reverse transcriptase to copy RNA into DNA"},
+{t:"12.9 HIV",q:"Describe the stages of HIV replication.",a:"HIV enters bloodstream → binds CD4 receptors on T-helper cells → capsid fuses with membrane → reverse transcriptase copies RNA into DNA → DNA integrates into host nucleus → HIV components assembled and bud out"},
+{t:"12.9 HIV",q:"Why does HIV damage the immune system?",a:"HIV specifically infects T-helper cells; without them, B-cells and cytotoxic T-cells cannot be activated"},
+{t:"12.9 HIV",q:"Why is HIV indirectly dangerous rather than directly harmful?",a:"The danger is progressive destruction of the immune system, leaving the body unable to fight other infections"},
+{t:"12.10 ELISA Test",q:"What does ELISA stand for?",a:"Enzyme-Linked ImmunoSorbent Assay"},
+{t:"12.10 ELISA Test",q:"What are the stages of the ELISA test?",a:"Sample applied and bound → excess removed → primary antibody added → excess removed → secondary antibody (with enzyme) added → colourless substrate added → colour change indicates target protein present"},
+{t:"12.10 ELISA Test",q:"What can the ELISA test be used for?",a:"Identifying pathogens (e.g. HIV), detecting drugs, or measuring allergens in samples"},
+{t:"12.11 Antibiotics",q:"What is one way in which antibiotics work?",a:"By inhibiting the enzymes that build the bacterial cell wall (peptidoglycan synthesis)"},
+{t:"12.11 Antibiotics",q:"Why is the bacterial cell wall so important?",a:"It prevents the cell from bursting by osmotic lysis when water enters by osmosis"},
+{t:"12.11 Antibiotics",q:"What is the bacterial cell wall made from?",a:"Peptidoglycan (murein)"},
+{t:"12.11 Antibiotics",q:"Why do antibiotics not affect viruses?",a:"Viruses lack metabolic processes, have no peptidoglycan cell wall, and are hidden inside host cells"},
+]},
+
+];/* end MODULES */
+
+/* ═══════════════════════════════════════════
+   APP STATE
+═══════════════════════════════════════════ */
+let sel = new Set();
+let orders = {};
+let conf = {};
+let activeFilter = null;
+let dark = true;
+let touchStartX = 0, touchStartY = 0;
+
+const SK_CONF  = 'ocr_mod3_conf';
+const SK_THEME = 'ocr_mod3_theme';
+
+function ck(mid,idx){ return mid+'_'+idx; }
+function saveConf(){ try{ localStorage.setItem(SK_CONF,JSON.stringify(conf)); }catch(e){} }
+function loadConf(){ try{ const d=localStorage.getItem(SK_CONF); if(d) conf=JSON.parse(d); }catch(e){} }
+function saveTh(){ try{ localStorage.setItem(SK_THEME,dark?'dark':'light'); }catch(e){} }
+function loadTh(){
+  try{ const t=localStorage.getItem(SK_THEME); if(t){ dark=t==='dark'; } }catch(e){}
+  applyTheme();
+}
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  document.getElementById('theme-btn').textContent=dark?'☀️':'🌙';
+}
+
+function getOrder(mid){
+  if(!orders[mid]){
+    const m=MODULES.find(x=>x.id===mid);
+    orders[mid]=[...Array(m.cards.length).keys()];
+  }
+  return orders[mid];
+}
+function shuffleAll(){
+  MODULES.filter(m=>sel.has(m.id)).forEach(m=>{
+    const a=getOrder(m.id);
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+  });
+  renderAll();
+}
+
+function setSel(ids){ sel=new Set(ids); syncSelBtns(); renderAll(); }
+function toggleMod(id){ sel.has(id)?sel.delete(id):sel.add(id); syncSelBtns(); renderAll(); }
+function syncSelBtns(){
+  document.querySelectorAll('.sel-btn[data-chid]').forEach(b=>{
+    b.classList.toggle('active',sel.has(b.dataset.chid));
+  });
+  const allActive=MODULES.every(m=>sel.has(m.id));
+  document.querySelector('[data-action="all"]').classList.toggle('active',allActive);
+}
+
+function setFilter(v){
+  activeFilter=activeFilter===v?null:v;
+  ['none','mid','good'].forEach((n,i)=>{
+    const btn=document.getElementById('filter-'+n);
+    btn.classList.remove('active-none','active-mid','active-good');
+    if(activeFilter===i+1) btn.classList.add('active-'+n);
+  });
+  document.getElementById('filter-clear').style.display=activeFilter?'flex':'none';
+  renderAll();
+}
+
+function setConf(mid,idx,val){
+  const key=ck(mid,idx);
+  conf[key]=conf[key]===val?0:val;
+  saveConf();
+  updateCardConf(mid,idx);
+  updateModStats(mid);
+  updateGP();
+  updateSummaryPanel();
+}
+function getConf(mid,idx){ return conf[ck(mid,idx)]||0; }
+
+function updateCardConf(mid,idx){
+  const wrap=document.getElementById('cw_'+mid+'_'+idx);
+  if(!wrap) return;
+  const v=getConf(mid,idx);
+  wrap.dataset.conf=v;
+  wrap.querySelectorAll('.conf-btn').forEach(b=>{
+    b.classList.toggle('selected',parseInt(b.dataset.c)===v);
+  });
+}
+
+function renderAll(){
+  const con=document.getElementById('ch-container');
+  const empty=document.getElementById('empty-msg');
+  con.innerHTML='';
+  if(sel.size===0){ empty.style.display='block'; updateBottomBar(); return; }
+  empty.style.display='none';
+  MODULES.filter(m=>sel.has(m.id)).forEach(m=>{ con.appendChild(buildSection(m)); });
+  updateBottomBar(); updateGP(); updateSummaryPanel();
+}
+
+function buildSection(m){
+  const ord=getOrder(m.id);
+  const filtered=activeFilter
+    ?ord.filter(i=>getConf(m.id,i)===activeFilter||(activeFilter===1&&getConf(m.id,i)===0))
+    :ord;
+  const sec=document.createElement('div');
+  sec.className='ch-section'; sec.id='sec_'+m.id;
+  const stats=getModStats(m.id);
+  const total=m.cards.length;
+  sec.innerHTML=`
+    <div class="ch-header">
+      <span class="ch-mod-tag">${m.num}</span>
+      <div class="ch-title">${m.title}</div>
+      <div class="ch-stats">
+        <span id="cst_${m.id}">${stats.good}/${total} confident</span>
+        <div class="ch-mini-bars" id="mbars_${m.id}">
+          <div class="ch-mini-bar none" id="mb_none_${m.id}" style="width:${total?stats.none/total*60:0}px"></div>
+          <div class="ch-mini-bar mid"  id="mb_mid_${m.id}"  style="width:${total?stats.mid/total*60:0}px"></div>
+          <div class="ch-mini-bar good" id="mb_good_${m.id}" style="width:${total?stats.good/total*60:0}px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="cards-grid" id="grid_${m.id}"></div>`;
+  const grid=sec.querySelector('#grid_'+m.id);
+  if(filtered.length===0){
+    grid.innerHTML=`<p style="color:var(--muted);font-size:.85rem;padding:8px 0">No cards match the current filter.</p>`;
+  } else {
+    filtered.forEach(idx=>grid.appendChild(buildCard(m,idx)));
+  }
+  return sec;
+}
+
+function buildCard(m,idx){
+  const c=m.cards[idx];
+  const cv=getConf(m.id,idx);
+  const long=(c.q.length+c.a.length)>140;
+  const wrap=document.createElement('div');
+  wrap.className='card-wrap'+(long?' tall':'');
+  wrap.id='cw_'+m.id+'_'+idx;
+  wrap.dataset.conf=cv;
+  wrap.innerHTML=`
+    <div class="card-inner" id="ci_${m.id}_${idx}">
+      <div class="card-face cf-front">
+        <div class="card-topic-tag">${c.t}</div>
+        <div class="card-q-text">${c.q}</div>
+        <div class="card-footer">
+          <span class="card-hint">tap to reveal →</span>
+          <div class="conf-btns" onclick="event.stopPropagation()">
+            <button class="conf-btn${cv===1?' selected':''}" data-c="1" onclick="setConf('${m.id}',${idx},1)" title="Unsure">🔴</button>
+            <button class="conf-btn${cv===2?' selected':''}" data-c="2" onclick="setConf('${m.id}',${idx},2)" title="Getting there">🟡</button>
+            <button class="conf-btn${cv===3?' selected':''}" data-c="3" onclick="setConf('${m.id}',${idx},3)" title="Confident">🟢</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-face cf-back">
+        <div class="card-back-label">answer</div>
+        <div class="card-a-text">${c.a}</div>
+        <div class="card-footer">
+          <span class="card-hint">← tap to flip back</span>
+          <div class="conf-btns" onclick="event.stopPropagation()">
+            <button class="conf-btn${cv===1?' selected':''}" data-c="1" onclick="setConf('${m.id}',${idx},1)" title="Unsure">🔴</button>
+            <button class="conf-btn${cv===2?' selected':''}" data-c="2" onclick="setConf('${m.id}',${idx},2)" title="Getting there">🟡</button>
+            <button class="conf-btn${cv===3?' selected':''}" data-c="3" onclick="setConf('${m.id}',${idx},3)" title="Confident">🟢</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  wrap.addEventListener('click',()=>{
+    document.getElementById('ci_'+m.id+'_'+idx).classList.toggle('flipped');
+  });
+  wrap.addEventListener('touchstart',e=>{
+    touchStartX=e.touches[0].clientX; touchStartY=e.touches[0].clientY;
+  },{passive:true});
+  wrap.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-touchStartX;
+    const dy=e.changedTouches[0].clientY-touchStartY;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){
+      const ci=document.getElementById('ci_'+m.id+'_'+idx);
+      if(dx>0){ setConf(m.id,idx,3); } else { setConf(m.id,idx,1); }
+      ci.classList.remove('flipped');
+      e.preventDefault();
+    }
+  },{passive:false});
+  return wrap;
+}
+
+function getModStats(mid){
+  const m=MODULES.find(x=>x.id===mid);
+  let none=0,mid_=0,good=0;
+  m.cards.forEach((_,i)=>{
+    const v=getConf(mid,i);
+    if(v===0||v===1) none++;
+    else if(v===2) mid_++;
+    else if(v===3) good++;
+  });
+  return {none,mid:mid_,good};
+}
+function updateModStats(mid){
+  const m=MODULES.find(x=>x.id===mid); if(!m) return;
+  const s=getModStats(mid); const total=m.cards.length;
+  const st=document.getElementById('cst_'+mid); if(st) st.textContent=s.good+'/'+total+' confident';
+  const mn=document.getElementById('mb_none_'+mid); if(mn) mn.style.width=(total?s.none/total*60:0)+'px';
+  const mm=document.getElementById('mb_mid_'+mid);  if(mm) mm.style.width=(total?s.mid/total*60:0)+'px';
+  const mg=document.getElementById('mb_good_'+mid); if(mg) mg.style.width=(total?s.good/total*60:0)+'px';
+}
+function updateGP(){
+  let tot=0,good=0;
+  MODULES.forEach(m=>{ m.cards.forEach((_,i)=>{ tot++; if(getConf(m.id,i)===3) good++; }); });
+  document.getElementById('gp-bar').style.width=(tot?good/tot*100:0)+'%';
+  document.getElementById('gp-text').textContent=good+' of '+tot+' confident (all chapters)';
+}
+function updateBottomBar(){
+  let none=0,mid=0,good=0;
+  MODULES.filter(m=>sel.has(m.id)).forEach(m=>{
+    m.cards.forEach((_,i)=>{ const v=getConf(m.id,i); if(v===1)none++; else if(v===2)mid++; else if(v===3)good++; });
+  });
+  document.getElementById('sum-none').textContent=none+' unsure';
+  document.getElementById('sum-mid').textContent=mid+' getting there';
+  document.getElementById('sum-good').textContent=good+' confident';
+}
+function updateSummaryPanel(){
+  const panel=document.getElementById('summary-panel');
+  if(panel.style.display==='none'||!panel.style.display) return;
+  buildSummaryPanel();
+}
+function buildSummaryPanel(){
+  const panel=document.getElementById('summary-panel');
+  panel.innerHTML='';
+  MODULES.forEach(m=>{
+    const s=getModStats(m.id); const total=m.cards.length;
+    const card=document.createElement('div');
+    card.className='mod-summary-card';
+    const pN=total?Math.round(s.none/total*100):0;
+    const pM=total?Math.round(s.mid/total*100):0;
+    const pG=total?Math.round(s.good/total*100):0;
+    card.innerHTML=`
+      <div class="mod-summary-title">${m.num}: ${m.title}</div>
+      <div class="mod-conf-bar">
+        <div class="conf-seg none" style="width:${pN}%"></div>
+        <div class="conf-seg mid"  style="width:${pM}%"></div>
+        <div class="conf-seg good" style="width:${pG}%"></div>
+      </div>
+      <div class="mod-conf-text">🔴 ${s.none} &nbsp; 🟡 ${s.mid} &nbsp; 🟢 ${s.good} &nbsp;/ ${total} cards</div>`;
+    panel.appendChild(card);
+  });
+}
+
+document.getElementById('summary-toggle').onclick=()=>{
+  const panel=document.getElementById('summary-panel');
+  const showing=panel.style.display==='flex';
+  panel.style.display=showing?'none':'flex';
+  if(!showing) buildSummaryPanel();
+  document.getElementById('summary-toggle').textContent=showing?'📊 Overview':'✕ Close';
+};
+
+function resetVisible(){
+  MODULES.filter(m=>sel.has(m.id)).forEach(m=>{ m.cards.forEach((_,i)=>{ delete conf[ck(m.id,i)]; }); });
+  saveConf(); renderAll();
+}
+
+document.querySelector('[data-action="all"]').onclick=()=>setSel(MODULES.map(m=>m.id));
+document.querySelectorAll('.sel-btn[data-chid]').forEach(b=>{ b.onclick=()=>toggleMod(b.dataset.chid); });
+document.getElementById('filter-none').onclick=()=>setFilter(1);
+document.getElementById('filter-mid').onclick=()=>setFilter(2);
+document.getElementById('filter-good').onclick=()=>setFilter(3);
+document.getElementById('filter-clear').onclick=()=>setFilter(null);
+document.getElementById('shuffle-btn').onclick=shuffleAll;
+document.getElementById('theme-btn').onclick=()=>{ dark=!dark; applyTheme(); saveTh(); };
+document.getElementById('reset-btn').onclick=resetVisible;
+
+loadConf(); loadTh(); updateGP();
+document.getElementById('empty-msg').style.display='block';
+</script>
+</body>
+</html>
